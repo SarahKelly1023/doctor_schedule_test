@@ -6,7 +6,18 @@ $hlblock = HL\HighloadBlockTable::getList(['filter'=>['=NAME'=>'DoctorSchedule']
 $entity = HL\HighloadBlockTable::compileEntity($hlblock);
 $entityClass = $entity->getDataClass();
 
-
+if($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
+    foreach($_POST['schedule'] as $day => $data) {
+        $entityClass::delete(['UF_DAY_OF_WEEK'=>$day]);
+        $entityClass::add([
+            'UF_DAY_OF_WEEK'=>$day,
+            'UF_START_TIME'=>$data['start'],
+            'UF_END_TIME'=>$data['end'],
+            'UF_IS_WORKING'=>$data['working'] ?? 'N'
+        ]);
+    }
+    LocalRedirect($APPLICATION->GetCurPageParam());
+}
 
 $rsData = $entityClass::getList(['order'=>['UF_DAY_OF_WEEK'=>'ASC']]);
 $schedule = [];
